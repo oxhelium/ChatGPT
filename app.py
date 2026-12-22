@@ -1,10 +1,8 @@
 from __future__ import annotations
 
-import hmac
-import os
 from typing import Any
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
 from config import load_config, update_config
@@ -15,26 +13,6 @@ app = FastAPI(
     title="DeepX Trading Dashboard API",
     version="1.0.0",
 )
-
-
-def verify_control_token(
-    x_control_token: str | None = Header(default=None),
-) -> None:
-    expected = os.getenv("CONTROL_TOKEN", "").strip()
-
-    if not expected:
-        raise HTTPException(
-            status_code=503,
-            detail="CONTROL_TOKEN is not configured",
-        )
-
-    supplied = (x_control_token or "").strip()
-
-    if not hmac.compare_digest(supplied, expected):
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid control token",
-        )
 
 
 @app.get("/")
@@ -55,22 +33,17 @@ def api_info() -> dict[str, str]:
 
 
 @app.get("/api/config")
-def api_get_config(
-    x_control_token: str | None = Header(default=None),
-) -> dict[str, Any]:
-    verify_control_token(x_control_token)
+def api_get_config() -> dict[str, Any]:
     return load_config()
 
 
 @app.put("/api/config")
 def api_update_config(
     changes: dict[str, Any],
-    x_control_token: str | None = Header(default=None),
 ) -> dict[str, Any]:
-    verify_control_token(x_control_token)
-
     try:
         updated = update_config(changes)
+
         return {
             "success": True,
             "config": updated,
@@ -84,21 +57,15 @@ def api_update_config(
 
 
 @app.get("/api/stats")
-def api_get_stats(
-    x_control_token: str | None = Header(default=None),
-) -> dict[str, Any]:
-    verify_control_token(x_control_token)
+def api_get_stats() -> dict[str, Any]:
     return get_stats()
 
 
 @app.post("/api/stats/clear")
-def api_clear_stats(
-    x_control_token: str | None = Header(default=None),
-) -> dict[str, Any]:
-    verify_control_token(x_control_token)
-
+def api_clear_stats() -> dict[str, Any]:
     try:
         data = clear_logs()
+
         return {
             "success": True,
             "stats": data,
