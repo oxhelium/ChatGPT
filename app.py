@@ -15,21 +15,22 @@ from stats import get_stats, clear_logs
 
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_FILE = BASE_DIR / "index.html"
+FAVICON_FILE = BASE_DIR / "1777494463091.png"
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("deepx-dashboard")
+logger = logging.getLogger("jojo-market-maker")
 
 
 async def start_trading_bot() -> None:
     from bot import run_dashboard_bot
 
-    logger.info("Starting DeepX Trading Bot")
+    logger.info("Starting Jojo Market Maker Bot")
     await run_dashboard_bot()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    bot_task = asyncio.create_task(start_trading_bot(), name="deepx-trading-bot")
+    bot_task = asyncio.create_task(start_trading_bot(), name="jojo-market-maker-bot")
     app.state.bot_task = bot_task
 
     def report_bot_exit(task: asyncio.Task) -> None:
@@ -58,8 +59,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="DeepX Trading Dashboard",
-    version="1.1.0",
+    title="Jojo Market Maker Bot",
+    version="1.2.0",
     lifespan=lifespan,
 )
 
@@ -71,11 +72,18 @@ def home():
     return FileResponse(INDEX_FILE, media_type="text/html")
 
 
+@app.get("/favicon.png")
+def favicon():
+    if not FAVICON_FILE.is_file():
+        raise HTTPException(status_code=404, detail="favicon.png not found")
+    return FileResponse(FAVICON_FILE, media_type="image/png")
+
+
 @app.get("/api")
 def api_info() -> dict[str, str]:
     return {
         "status": "online",
-        "message": "DeepX Dashboard API is running",
+        "message": "Jojo Market Maker Bot API is running",
     }
 
 
