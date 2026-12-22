@@ -87,6 +87,42 @@ input:disabled{opacity:1;color:#91cfee;background:#101d30}
 .hidden{display:none!important}
 @media(max-width:760px){body{padding:19px 13px 28px}.layout{grid-template-columns:1fr}.pairs-card,.activity-card{grid-column:auto}.pair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:23px 21px}.card{padding:19px}}
 @media(max-width:420px){.top-status{font-size:0;padding:11px}.top-status .status-text{display:none}.brand-mark{width:45px;height:45px;border-radius:14px}.pair-grid{gap:8px}.pair{padding:11px}.stats{gap:8px}.stat{padding:14px 8px}.stat strong{font-size:21px}.stat span{font-size:8px}.actions{flex-direction:column}}
+
+/* Premium luminous type and continuously orbiting neon frame */
+@property --hero-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes heroOrbit{to{--hero-angle:360deg}}
+body{text-shadow:0 1px 3px rgba(0,0,0,.35)}
+h1,h2,h3,.pair-name,.stat strong{text-shadow:0 2px 14px rgba(77,177,255,.28),0 2px 4px #000}
+h1{background:linear-gradient(100deg,#fff,#a7e8ff 48%,#a5adff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 12px rgba(75,175,255,.3))}
+.hero{isolation:isolate;border:1px solid transparent}
+.hero:before{content:"";position:absolute;z-index:-1;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--hero-angle),transparent 0deg,#55dfff 55deg,#8b83ff 105deg,transparent 155deg,transparent 205deg,#37e7c2 260deg,transparent 315deg);animation:heroOrbit 5s linear infinite;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.hero h2{color:#f5fbff;text-shadow:0 0 9px rgba(88,205,255,.55),0 4px 22px rgba(69,148,255,.45),0 2px 3px #000}
+.hero-kicker{color:#7ee7ff;text-shadow:0 0 13px rgba(85,214,255,.65)}
+.hero p{color:#c2d7f3;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+h3{color:#e8f5ff;text-shadow:0 0 12px rgba(79,185,255,.28),0 2px 4px #000}
+.field-label{color:#c4dcf8;text-shadow:0 1px 8px rgba(82,176,255,.25)}
+.subtle{color:#9cb5d4;text-shadow:0 1px 7px rgba(91,162,255,.3)}
+.tag{color:#d5f1ff;text-shadow:0 0 8px rgba(85,214,255,.35)}
+.pair-name{color:#c9eaff;text-shadow:0 0 12px rgba(85,214,255,.3)}
+.custom-select{position:relative;width:100%;z-index:2}
+.custom-select.open{z-index:60}
+.custom-select-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(112,190,255,.25);background:linear-gradient(135deg,#12243b,#0a1424);color:#e5f5ff;text-align:left;font-size:13px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 7px 20px rgba(0,0,0,.22)}
+.custom-select-trigger:after{content:"";width:8px;height:8px;border-right:2px solid #7ddfff;border-bottom:2px solid #7ddfff;transform:rotate(45deg) translateY(-2px);transition:.2s;flex:none}
+.custom-select.open .custom-select-trigger{border-color:#55d6ff;box-shadow:0 0 0 3px rgba(85,214,255,.12),0 8px 26px rgba(0,0,0,.4)}
+.custom-select.open .custom-select-trigger:after{transform:rotate(225deg) translate(-2px,-2px)}
+.custom-select-menu{display:none;position:absolute;top:calc(100% + 9px);left:0;right:0;max-height:270px;overflow:auto;padding:7px;border-radius:15px;border:1px solid rgba(100,190,255,.34);background:linear-gradient(150deg,#192f4c,#0a1424 78%);box-shadow:0 22px 55px rgba(0,0,0,.78),0 0 0 1px rgba(84,180,255,.1),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overscroll-behavior:contain}
+.custom-select.open .custom-select-menu{display:block;animation:menuIn .16s ease-out}
+@keyframes menuIn{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.custom-option{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 13px;border:0;border-radius:9px;background:transparent;color:#c4d9f2;text-align:left;font-size:12px;font-weight:700;text-shadow:0 1px 7px rgba(70,155,255,.2)}
+.custom-option+.custom-option{margin-top:3px}
+.custom-option:hover,.custom-option:focus{outline:none;background:linear-gradient(100deg,rgba(54,161,218,.24),rgba(111,122,255,.2));color:#fff}
+.custom-option.selected{background:linear-gradient(100deg,rgba(48,192,210,.22),rgba(95,124,255,.22));color:#8feaff;box-shadow:inset 0 0 0 1px rgba(93,209,255,.18)}
+.custom-option.selected:after{content:"✓";color:#58e4c0;font-weight:900}
+.pair .custom-select-trigger{padding:9px 10px;font-size:11px;border-radius:10px}
+.pair .custom-select-menu{max-height:160px}
+@media(max-width:760px){.hero:before{animation-duration:6s}.custom-select-menu{max-height:245px}}
+@media(prefers-reduced-motion:reduce){.hero:before{animation:none}.custom-select.open .custom-select-menu{animation:none}}
+
 </style>
 </head>
 <body>
@@ -120,16 +156,7 @@ input:disabled{opacity:1;color:#91cfee;background:#101d30}
     <section class="card">
       <div class="card-head"><div class="card-title"><span class="section-icon">◈</span><h3>Order Notional</h3></div><span class="subtle">USDC RANGE</span></div>
       <label class="field-label" for="notionalRange">New order size range</label>
-      <select id="notionalRange">
-        <option value="1000,1500">1,000 — 1,500 USDC</option>
-        <option value="1500,2000">1,500 — 2,000 USDC</option>
-        <option value="2000,3000">2,000 — 3,000 USDC</option>
-        <option value="3000,4000">3,000 — 4,000 USDC</option>
-        <option value="4000,5000">4,000 — 5,000 USDC</option>
-        <option value="5000,7000">5,000 — 7,000 USDC</option>
-        <option value="7000,8000">7,000 — 8,000 USDC</option>
-        <option value="8000,10000">8,000 — 10,000 USDC</option>
-      </select>
+      <div id="notionalRange"></div>
       <div class="subtle" style="margin-top:10px;line-height:1.6">The selected range applies to future new entry orders.</div>
     </section>
 
@@ -196,11 +223,46 @@ function createPairControls(){
         const slider=document.createElement("span");slider.className="switch-ui";
         label.appendChild(checkbox);label.appendChild(slider);
         top.appendChild(name);top.appendChild(state);top.appendChild(label);
-        const side=document.createElement("select");side.id="side_"+symbol;
-        side.innerHTML='<option value="LONG">Initial Long</option><option value="SHORT">Initial Short</option>';
+        const side=document.createElement("div");side.id="side_"+symbol;
+        createDropdown(side,[{value:"LONG",label:"Initial Long"},{value:"SHORT",label:"Initial Short"}],"LONG");
         item.appendChild(top);item.appendChild(side);container.appendChild(item);
     });
 }
+
+const NOTIONAL_OPTIONS=[
+{value:"1000,1500",label:"1,000 — 1,500 USDC"},{value:"1500,2000",label:"1,500 — 2,000 USDC"},
+{value:"2000,3000",label:"2,000 — 3,000 USDC"},{value:"3000,4000",label:"3,000 — 4,000 USDC"},
+{value:"4000,5000",label:"4,000 — 5,000 USDC"},{value:"5000,7000",label:"5,000 — 7,000 USDC"},
+{value:"7000,8000",label:"7,000 — 8,000 USDC"},{value:"8000,10000",label:"8,000 — 10,000 USDC"}];
+function createDropdown(target,options,initialValue){
+ const root=typeof target==="string"?document.getElementById(target):target;
+ let value=initialValue;
+ root.classList.add("custom-select");
+ root.innerHTML='<button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false"></button><div class="custom-select-menu" role="listbox"></div>';
+ const trigger=root.querySelector(".custom-select-trigger"),menu=root.querySelector(".custom-select-menu");
+ function draw(){
+  const selected=options.find(o=>o.value===value)||options[0];
+  trigger.textContent=selected.label;menu.innerHTML="";
+  options.forEach(option=>{
+   const button=document.createElement("button");button.type="button";
+   button.className="custom-option"+(option.value===value?" selected":"");
+   button.setAttribute("role","option");button.setAttribute("aria-selected",String(option.value===value));button.textContent=option.label;
+   button.addEventListener("click",()=>{value=option.value;draw();closeDropdowns();root.dispatchEvent(new Event("change",{bubbles:true}));});
+   menu.appendChild(button);
+  });
+ }
+ trigger.addEventListener("click",()=>{const opening=!root.classList.contains("open");closeDropdowns();if(opening){root.classList.add("open");trigger.setAttribute("aria-expanded","true");}});
+ root._setValue=v=>{if(options.some(o=>o.value===String(v))){value=String(v);draw();}};
+ root._getValue=()=>value;draw();
+}
+function closeDropdowns(){
+ document.querySelectorAll(".custom-select.open").forEach(root=>{root.classList.remove("open");root.querySelector(".custom-select-trigger").setAttribute("aria-expanded","false");});
+}
+document.addEventListener("click",event=>{if(!event.target.closest(".custom-select"))closeDropdowns();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeDropdowns();});
+function getDropdownValue(id){return document.getElementById(id)._getValue();}
+function setDropdownValue(id,value){document.getElementById(id)._setValue(value);}
+
 function setMode(mode){
     currentMode=mode;
     document.getElementById("pctBtn").classList.toggle("active",mode==="PCT");
@@ -212,22 +274,22 @@ async function loadConfig(){
     try{
         const config=await apiRequest("/api/config");
         setMode(config.mode||"PCT");
-        document.getElementById("notionalRange").value=config.notional_range.join(",");
+        setDropdownValue("notionalRange",config.notional_range.join(","));
         PAIRS.forEach(symbol=>{
             const pair=config.pairs?.[symbol]||{};
             const enabled=document.getElementById("enabled_"+symbol);
             enabled.checked=Boolean(pair.enabled);
             document.getElementById("state_"+symbol).textContent=enabled.checked?"ON":"OFF";
-            document.getElementById("side_"+symbol).value=pair.initial_side||"LONG";
+            setDropdownValue("side_"+symbol,pair.initial_side||"LONG");
         });
         showMessage("Configuration loaded successfully.");
     }catch(error){showMessage(error.message,true);}
 }
 async function saveConfig(){
-    const range=document.getElementById("notionalRange").value.split(",").map(Number);
+    const range=getDropdownValue("notionalRange").split(",").map(Number);
     const pairs={};
     PAIRS.forEach(symbol=>{
-        pairs[symbol]={enabled:document.getElementById("enabled_"+symbol).checked,initial_side:document.getElementById("side_"+symbol).value};
+        pairs[symbol]={enabled:document.getElementById("enabled_"+symbol).checked,initial_side:getDropdownValue("side_"+symbol)};
     });
     try{
         const result=await apiRequest("/api/config",{method:"PUT",body:JSON.stringify({mode:currentMode,notional_range:range,pairs:pairs})});
@@ -256,7 +318,7 @@ function startRefresh(){
     if(statsTimer)clearInterval(statsTimer);
     refreshStats();statsTimer=setInterval(refreshStats,2000);
 }
-createPairControls();setMode("PCT");loadConfig();startRefresh();
+createDropdown("notionalRange",NOTIONAL_OPTIONS,"1000,1500");createPairControls();setMode("PCT");loadConfig();startRefresh();
 </script>
 </body>
 </html>
