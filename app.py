@@ -1,27 +1,73 @@
 from __future__ import annotations
 
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from config import load_config, update_config
 from stats import get_stats, clear_logs
 
 
+BASE_DIR = Path(__file__).resolve().parent
+INDEX_FILE = BASE_DIR / "index.html"
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("deepx-dashboard")
+
+
+async def start_trading_bot() -> None:
+    try:
+        from bot import run_dashboard_bot
+
+        logger.info("Starting DeepX Trading Bot")
+        await run_dashboard_bot()
+
+    except asyncio.CancelledError:
+        raise
+
+    except Exception:
+        logger.exception("Trading Bot stopped بسبب error")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    bot_task = asyncio.create_task(start_trading_bot())
+    app.state.bot_task = bot_task
+
+    yield
+
+    bot_task.cancel()
+
+    try:
+        await bot_task
+    except asyncio.CancelledError:
+        pass
+
+
 app = FastAPI(
-    title="DeepX Trading Dashboard API",
+    title="DeepX Trading Dashboard",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 
 @app.get("/")
-def home() -> dict[str, str]:
-    return {
-        "service": "DeepX Trading Dashboard",
-        "status": "online",
-        "api": "/api",
-    }
+def home():
+    if not INDEX_FILE.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="index.html not found",
+        )
+
+    return FileResponse(
+        INDEX_FILE,
+        media_type="text/html",
+    )
 
 
 @app.get("/api")
