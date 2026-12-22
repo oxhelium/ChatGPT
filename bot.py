@@ -324,10 +324,17 @@ class PerpDashboardBot(PerpAutonomousBot):
 async def run_dashboard_bot() -> None:
 
     cfg = BotConfig()
+
+    # Load Dashboard notional range before bot initialization
+    dashboard_config = load_config()
+    low, high = dashboard_config["notional_range"]
+
+    cfg.min_notional_usdc = Decimal(str(low))
+    cfg.max_notional_usdc = Decimal(str(high))
+
     bot = PerpDashboardBot(cfg)
 
     await bot.dashboard_loop()
-
 
 if __name__ == "__main__":
     asyncio.run(run_dashboard_bot())
