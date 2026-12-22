@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepX Trading Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#0b1220;color:#e8eef9;font-family:Arial,sans-serif}
+.container{max-width:850px;margin:auto}
+header,.card{background:#131f33;border:1px solid #263650;border-radius:12px;margin-bottom:14px}
+header{text-align:center;padding:20px}
+header h2{margin:0 0 8px;color:#55c8ff}
+.status{font-size:12px;color:#50e69a}
+.card{padding:15px}
+h3{margin:0 0 14px;font-size:15px;color:#55c8ff}
+input,select,button{font:inherit}
+input[type=number],select{width:100%;padding:11px;background:#0b1527;color:white;border:1px solid #354966;border-radius:7px}
+button{padding:11px 15px;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
+.primary{background:#42c5ff;color:#061522}
+.secondary{background:#344762;color:white}
+.mode-row,.actions{display:flex;gap:10px}
+.mode-btn{flex:1;background:#263750;color:#c5d2e5;border:1px solid #405574}
+.mode-btn.active{background:#42c5ff;color:#061522}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pair{padding:12px;background:#0d192b;border:1px solid #2b405d;border-radius:9px}
+.pair-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pair-name{font-weight:bold}
+.switch{width:43px;height:23px;position:relative}
+.switch input{display:none}
+.slider{position:absolute;inset:0;background:#475569;border-radius:20px;cursor:pointer}
+.slider:before{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:#16b981}
+.switch input:checked+.slider:before{transform:translateX(20px)}
+.actions button{flex:1}
+#message{min-height:20px;margin-top:10px;font-size:12px;color:#8ed8ff}
+.log-box{height:270px;overflow-y:auto;padding:10px;background:#080f1c;border:1px solid #2a3b55;border-radius:8px;font-family:monospace;font-size:12px}
+.log{padding:8px;margin-bottom:5px;border-radius:5px;overflow-wrap:anywhere}
+.green{color:#50e69a;background:#102a25}
+.red{color:#ff7272;background:#301b25}
+.blue{color:#65baff;background:#15283c}
+.yellow{color:#ffd166;background:#332b19}
+.brown{color:#ffc2a1;background:#492b24}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.stat{padding:10px 5px;text-align:center;background:#0c192b;border:1px solid #2b405d;border-radius:7px}
+.stat strong{display:block;font-size:19px;margin-bottom:5px}
+.stat span{color:#aabbd1;font-size:10px}
+.footer{text-align:center;padding:15px;color:#71839e;font-size:11px}
+.hidden{display:none}
+@media(max-width:500px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h2>DEEPX TRADING DASHBOARD</h2>
+<div class="status" id="connection">● Dashboard Ready</div>
+</header>
+
+<section class="card">
+<h3>TRADING MODE</h3>
+<div class="mode-row">
+<button class="mode-btn" id="pctBtn" onclick="setMode('PCT')">PCT</button>
+<button class="mode-btn" id="tickBtn" onclick="setMode('TICK')">TICK</button>
+</div>
+
+<div id="pctSetting" style="margin-top:14px">
+<label>PCT Value</label>
+<input type="number" id="pctValue" min="0.000001" max="0.99" step="0.000001" value="0.00015">
+</div>
+
+<div id="tickSetting" class="hidden" style="margin-top:14px">
+<label>Tick Target</label>
+<select id="tickTarget">
+<option value="1">1 Tick (First)</option>
+<option value="2">2 Tick</option>
+</select>
+</div>
+</section>
+
+<section class="card">
+<h3>ORDER NOTIONAL RANGE (USDC)</h3>
+<select id="notionalRange">
+<option value="1000,1500">1000 – 1500</option>
+<option value="1500,2000">1500 – 2000</option>
+<option value="2000,3000">2000 – 3000</option>
+<option value="3000,4000">3000 – 4000</option>
+<option value="4000,5000">4000 – 5000</option>
+<option value="5000,7000">5000 – 7000</option>
+<option value="7000,8000">7000 – 8000</option>
+<option value="8000,10000">8000 – 10000</option>
+</select>
+</section>
+
+<section class="card">
+<h3>MARKET PAIRS</h3>
+<div class="grid" id="pairs"></div>
+</section>
+
+<section class="card">
+<h3>SETTINGS</h3>
+<div class="actions">
+<button class="primary" onclick="saveConfig()">SAVE SETTINGS</button>
+<button class="secondary" onclick="loadConfig()">RELOAD SETTINGS</button>
+</div>
+<div id="message"></div>
+</section>
+
+<section class="card">
+<h3>LIVE ACTIVITY LOG</h3>
+<div class="log-box" id="logs">Waiting for activity...</div>
+</section>
+
+<section class="card">
+<h3>TODAY'S STATISTICS</h3>
+<div class="stats">
+<div class="stat"><strong id="openCount">0</strong><span>OPEN</span></div>
+<div class="stat"><strong id="closeCount">0</strong><span>CLOSE</span></div>
+<div class="stat"><strong id="modifyCount">0</strong><span>MODIFY</span></div>
+<div class="stat"><strong id="fullyCount">0</strong><span>FULLY CLOSED</span></div>
+<div class="stat"><strong id="errorCount">0</strong><span>ERRORS</span></div>
+</div>
+</section>
+
+<div class="footer">DEEPX TRADING DASHBOARD</div>
+</div>
+
+<script>
+const PAIRS=["BTC","ETH","SOL","DOGE","HYPE","SUI","ZEC","GOLD"];
+
+let currentMode="PCT";
+let statsTimer=null;
+
+async function apiRequest(url,options={}){
+    const response=await fetch(url,{
+        ...options,
+        headers:{
+            "Content-Type":"application/json",
+            ...(options.headers||{})
+        }
+    });
+
+    const data=await response.json().catch(()=>({}));
+
+    if(!response.ok){
+        throw new Error(data.detail||"API request failed");
+    }
+
+    return data;
+}
+
+function showMessage(message,error=false){
+    const el=document.getElementById("message");
+    el.textContent=message;
+    el.style.color=error?"#ff7777":"#8ed8ff";
+}
+
+function createPairControls(){
+    const container=document.getElementById("pairs");
+    container.innerHTML="";
+
+    PAIRS.forEach(symbol=>{
+        const item=document.createElement("div");
+        item.className="pair";
+
+        const top=document.createElement("div");
+        top.className="pair-top";
+
+        const name=document.createElement("span");
+        name.className="pair-name";
+        name.textContent=symbol;
+
+        const label=document.createElement("label");
+        label.className="switch";
+
+        const checkbox=document.createElement("input");
+        checkbox.type="checkbox";
+        checkbox.id="enabled_"+symbol;
+
+        const slider=document.createElement("span");
+        slider.className="slider";
+
+        label.appendChild(checkbox);
+        label.appendChild(slider);
+        top.appendChild(name);
+        top.appendChild(label);
+
+        const side=document.createElement("select");
+        side.id="side_"+symbol;
+        side.innerHTML='<option value="LONG">Initial Long</option><option value="SHORT">Initial Short</option>';
+
+        item.appendChild(top);
+        item.appendChild(side);
+        container.appendChild(item);
+    });
+}
+
+function setMode(mode){
+    currentMode=mode;
+
+    document.getElementById("pctBtn").classList.toggle("active",mode==="PCT");
+    document.getElementById("tickBtn").classList.toggle("active",mode==="TICK");
+
+    document.getElementById("pctSetting").classList.toggle("hidden",mode!=="PCT");
+    document.getElementById("tickSetting").classList.toggle("hidden",mode!=="TICK");
+}
+
+async function loadConfig(){
+    try{
+        const config=await apiRequest("/api/config");
+
+        setMode(config.mode||"PCT");
+
+        document.getElementById("pctValue").value=config.pct??0.00015;
+        document.getElementById("tickTarget").value=String(config.tick_target??1);
+        document.getElementById("notionalRange").value=config.notional_range.join(",");
+
+        PAIRS.forEach(symbol=>{
+            const pair=config.pairs?.[symbol]||{};
+
+            document.getElementById("enabled_"+symbol).checked=Boolean(pair.enabled);
+            document.getElementById("side_"+symbol).value=pair.initial_side||"LONG";
+        });
+
+        showMessage("Settings loaded successfully.");
+    }catch(error){
+        showMessage(error.message,true);
+    }
+}
+
+async function saveConfig(){
+    const range=document.getElementById("notionalRange").value.split(",").map(Number);
+    const pairs={};
+
+    PAIRS.forEach(symbol=>{
+        pairs[symbol]={
+            enabled:document.getElementById("enabled_"+symbol).checked,
+            initial_side:document.getElementById("side_"+symbol).value
+        };
+    });
+
+    const changes={
+        mode:currentMode,
+        pct:Number(document.getElementById("pctValue").value),
+        tick_target:Number(document.getElementById("tickTarget").value),
+        notional_range:range,
+        pairs:pairs
+    };
+
+    try{
+        const result=await apiRequest("/api/config",{
+            method:"PUT",
+            body:JSON.stringify(changes)
+        });
+
+        showMessage(result.success?"Settings saved successfully.":"Save failed.");
+    }catch(error){
+        showMessage(error.message,true);
+    }
+}
+
+async function refreshStats(){
+    try{
+        const data=await apiRequest("/api/stats");
+        const counts=data.counts||{};
+
+        document.getElementById("openCount").textContent=counts.open_orders||0;
+        document.getElementById("closeCount").textContent=counts.close_orders||0;
+        document.getElementById("modifyCount").textContent=counts.modifications||0;
+        document.getElementById("fullyCount").textContent=counts.fully_closed||0;
+        document.getElementById("errorCount").textContent=counts.errors||0;
+
+        renderLogs(data.logs||[]);
+    }catch(error){
+        console.error(error);
+    }
+}
+
+function renderLogs(logs){
+    const container=document.getElementById("logs");
+    container.innerHTML="";
+
+    if(!logs.length){
+        container.textContent="Waiting for activity...";
+        return;
+    }
+
+    logs.slice(-50).reverse().forEach(entry=>{
+        const row=document.createElement("div");
+        row.className="log "+(entry.color||"green");
+        row.textContent=entry.message||"";
+        container.appendChild(row);
+    });
+}
+
+function startRefresh(){
+    if(statsTimer) clearInterval(statsTimer);
+
+    refreshStats();
+    statsTimer=setInterval(refreshStats,2000);
+}
+
+createPairControls();
+setMode("PCT");
+loadConfig();
+startRefresh();
+</script>
+
+</body>
+</html>
