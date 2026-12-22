@@ -1,1 +1,12 @@
 
+git+https://github.com/deepxfinance/deepx-python-sdk.git
+fastapi
+uvicorn[standard]
+websockets
+python-socks
+eth-account
+coincurve
+eth-abi
+eth-utils
+hexbytes
+scalecodec==1.2.12
