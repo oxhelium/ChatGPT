@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import time
 from decimal import Decimal
 from typing import Any
 
@@ -61,9 +60,38 @@ class PerpDashboardBot(PerpAutonomousBot):
         self._safe_record_event("error", sym, error_name=type(exc).__name__)
 
     def _read_snapshot(self, sym: str):
-        snapshot = super()._read_snapshot(sym)
+        snapshot = list(super()._read_snapshot(sym))
         active_pos = snapshot[4]
-        active_orders = snapshot[5]
+        active_orders = list(snapshot[5])
+
+        # The base Tick engine and PCT engine both consume this snapshot.
+        # Remove an opposite-purpose leftover order before it can be mistaken
+        # for a close order (when a position exists) or a fresh entry (when it
+        # does not). Orders without an exposed side field are left untouched.
+        if active_pos is not None:
+            expected_order_side = not active_pos[1]  # close side
+        else:
+            expected_order_side = self._next_initial_side(sym)  # entry side
+
+        kept_orders = []
+        for order in active_orders:
+            order_side = self._order_is_long(order)
+            if order_side is not None and order_side != expected_order_side:
+                order_id = int(getattr(order, "order_id"))
+                try:
+                    self.client.perp_market.cancel_order(
+                        market_id=int(snapshot[0].market_id),
+                        order_id=order_id,
+                    )
+                except Exception as exc:
+                    if "OrderNotFound" not in str(exc) and "22_13" not in str(exc):
+                        raise
+                self._tracked.pop(sym, None)
+            else:
+                kept_orders.append(order)
+
+        snapshot[5] = kept_orders
+        active_orders = kept_orders
 
         if active_pos is not None:
             self._position_seen.add(sym)
@@ -71,7 +99,7 @@ class PerpDashboardBot(PerpAutonomousBot):
             self._position_seen.discard(sym)
             self._safe_record_event("fully_closed", sym)
 
-        return snapshot
+        return tuple(snapshot)
 
     @staticmethod
     def _order_is_long(order: Any) -> bool | None:
