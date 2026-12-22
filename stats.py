@@ -7,7 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from typing import Any
 
-DATA_FILE = Path("bot_stats.json")
+DATA_FILE = Path(__file__).resolve().parent / "bot_stats.json"
 BD_TIMEZONE = ZoneInfo("Asia/Dhaka")
 LOCK = threading.RLock()
 MAX_LOGS = 50
