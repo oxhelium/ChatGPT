@@ -6,8 +6,10 @@ import threading
 from pathlib import Path
 from typing import Any
 
-CONFIG_FILE = Path("bot_config.json")
+CONFIG_FILE = Path(__file__).resolve().parent / "bot_config.json"
 LOCK = threading.RLock()
+
+FIXED_PCT = 0.00015
 
 NOTIONAL_RANGES = [
     [1000, 1500],
@@ -22,8 +24,7 @@ NOTIONAL_RANGES = [
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "mode": "PCT",
-    "pct": 0.00015,
-    "tick_target": 1,
+    "pct": FIXED_PCT,
     "notional_range": [1000, 1500],
     "pairs": {
         "BTC": {"enabled": False, "initial_side": "LONG"},
@@ -39,6 +40,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
 
 
 def _validate(data: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(data, dict):
+        raise ValueError("Config must be an object")
+
     cfg = json.loads(json.dumps(DEFAULT_CONFIG))
 
     mode = str(data.get("mode", cfg["mode"])).upper()
@@ -46,17 +50,12 @@ def _validate(data: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("mode must be PCT or TICK")
     cfg["mode"] = mode
 
-    pct = float(data.get("pct", cfg["pct"]))
-    if not 0 < pct < 1:
-        raise ValueError("pct must be between 0 and 1")
-    cfg["pct"] = pct
-
-    tick = int(data.get("tick_target", cfg["tick_target"]))
-    if tick not in (1, 2):
-        raise ValueError("tick_target must be 1 or 2")
-    cfg["tick_target"] = tick
+    # PCT is intentionally fixed; legacy client values are ignored.
+    cfg["pct"] = FIXED_PCT
 
     selected_range = data.get("notional_range", cfg["notional_range"])
+    if not isinstance(selected_range, (list, tuple)) or len(selected_range) != 2:
+        raise ValueError("notional_range must contain two values")
     selected_range = [int(selected_range[0]), int(selected_range[1])]
     if selected_range not in NOTIONAL_RANGES:
         raise ValueError("Invalid notional range")
@@ -86,15 +85,12 @@ def _validate(data: dict[str, Any]) -> dict[str, Any]:
 def load_config() -> dict[str, Any]:
     with LOCK:
         if not CONFIG_FILE.exists():
-            save_config(DEFAULT_CONFIG)
-            return _validate(DEFAULT_CONFIG)
+            return save_config(DEFAULT_CONFIG)
 
         try:
             data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-            if not isinstance(data, dict):
-                raise ValueError("Config must be an object")
             return _validate(data)
-        except (ValueError, TypeError, KeyError, json.JSONDecodeError):
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError):
             return _validate(DEFAULT_CONFIG)
 
 
@@ -111,14 +107,21 @@ def save_config(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def update_config(changes: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(changes, dict):
+        raise ValueError("Config changes must be an object")
+
     with LOCK:
         current = load_config()
+        changed_pairs = changes.get("pairs", {})
+        if not isinstance(changed_pairs, dict):
+            raise ValueError("pairs must be an object")
+
         merged = {
             **current,
             **changes,
             "pairs": {
                 **current["pairs"],
-                **changes.get("pairs", {}),
+                **changed_pairs,
             },
         }
         return save_config(merged)
